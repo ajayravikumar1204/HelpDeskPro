@@ -180,7 +180,7 @@ def ticket_detail(request, ticket_id):
         or (not user.is_staff and ticket.created_by == user)
         or (user.is_staff and ticket.assigned_to == user)
     )
-    can_reassign = user.is_superuser and ticket.status != 'Closed'
+    can_reassign = user.is_superuser and ticket.status not in ('Resolved', 'Closed')
     staff_members = (
         User.objects.filter(is_staff=True, is_superuser=False).order_by('username')
         if can_reassign else []
@@ -271,8 +271,8 @@ def reassign_ticket(request, ticket_id):
 
     ticket = get_object_or_404(Ticket, id=ticket_id)
 
-    if ticket.status == 'Closed':
-        return HttpResponseForbidden('Closed tickets cannot be reassigned.')
+    if ticket.status in ('Resolved', 'Closed'):
+        return HttpResponseForbidden('Resolved or closed tickets cannot be reassigned.')
 
     agent_id = request.POST.get('assigned_to')
 
