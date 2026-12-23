@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Tickets - HelpDeskPro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f4f6f9;
+            color: #1e293b;
+        }
+        .sidebar {
+            width: 240px;
+            background: #0f1f4b;
+            color: #ffffff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 36px;
+            padding-left: 10px;
+        }
+        .sidebar a,
+        .logout-btn {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 12px 10px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            transition: background 0.2s;
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            display: block;
+        }
+        .sidebar a:hover,
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+        .main-content {
+            margin-left: 240px;
+            padding: 36px 40px;
+            width: calc(100% - 240px);
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .header p {
+            font-size: 14px;
+            color: #64748b;
+        }
+        .create-btn {
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        .create-btn:hover {
+            background: #1d4ed8;
+        }
+        .table-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 24px 28px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            border: 1px solid #e2e8f0;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .filter-bar input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+            padding: 10px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+        .filter-bar select {
+            padding: 10px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+        .filter-bar input:focus,
+        .filter-bar select:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #ffffff;
+        }
+        .filter-btn {
+            background: #0f1f4b;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .filter-btn:hover {
+            background: #1e3a8a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #64748b;
+            padding: 12px 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        td {
+            font-size: 14px;
+            color: #334155;
+            padding: 14px 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .subject-link {
+            color: #2563eb;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .subject-link:hover {
+            text-decoration: underline;
+        }
+        .deleted-user {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-low { background: #dcfce7; color: #15803d; }
+        .badge-medium { background: #fef3c7; color: #b45309; }
+        .badge-high { background: #fee2e2; color: #b91c1c; }
+        .badge-open { background: #dbeafe; color: #1d4ed8; }
+        .badge-in-progress { background: #fef3c7; color: #b45309; }
+        .badge-closed { background: #e2e8f0; color: #475569; }
+        .badge-unassigned { background: #f1f5f9; color: #64748b; }
+        .badge-assigned { background: #dcfce7; color: #15803d; }
+        .badge-overdue {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #dc2626;
+            color: #ffffff;
+        }
+        .badge-sla-pending {
+            background: #e2e8f0;
+            color: #475569;
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: opacity 0.2s;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .action-btn:hover {
+            opacity: 0.85;
+        }
+        .btn-view { background: #e0e7ff; color: #3730a3; }
+        .btn-claim { background: #fef3c7; color: #b45309; }
+        .btn-edit { background: #dbeafe; color: #1d4ed8; }
+        .btn-delete { background: #fee2e2; color: #b91c1c; }
+        .empty-row {
+            text-align: center;
+            color: #64748b;
+            padding: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>HelpDeskPro</h2>
+
+        <a href="{% url 'home' %}">
+            {% if request.user.is_superuser %}Admin Dashboard{% else %}Staff Dashboard{% endif %}
+        </a>
+        <a href="{% url 'ticket_list' %}">All Tickets</a>
+        {% if not request.user.is_staff and not request.user.is_superuser %}
+            <a href="{% url 'create_ticket' %}">Create Ticket</a>
+        {% endif %}
+
+        {% if request.user.is_superuser %}
+            <a href="/admin/">Admin Panel</a>
+        {% endif %}
+
+        <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">Sign Out</button>
+        </form>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <div>
+                <h1>All Tickets</h1>
+                <p>View and manage every support request.</p>
+            </div>
+            {% if not request.user.is_staff and not request.user.is_superuser %}
+                <a href="{% url 'create_ticket' %}" class="create-btn">+ Create Ticket</a>
+            {% endif %}
+        </div>
+
+        <div class="table-card">
+            <form method="get" class="filter-bar">
+                <input type="text" name="q" placeholder="Search subject" value="{{ request.GET.q|default:'' }}">
+                <select name="priority">
+                    <option value="">All priorities</option>
+                    <option value="Low" {% if request.GET.priority == 'Low' %}selected{% endif %}>Low</option>
+                    <option value="Medium" {% if request.GET.priority == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="High" {% if request.GET.priority == 'High' %}selected{% endif %}>High</option>
+                </select>
+                <select name="status">
+                    <option value="">All statuses</option>
+                    <option value="Open" {% if request.GET.status == 'Open' %}selected{% endif %}>Open</option>
+                    <option value="In Progress" {% if request.GET.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Closed" {% if request.GET.status == 'Closed' %}selected{% endif %}>Closed</option>
+                </select>
+                <select name="assigned">
+                    <option value="">All assignments</option>
+                    <option value="unassigned" {% if request.GET.assigned == 'unassigned' %}selected{% endif %}>Unassigned</option>
+                    {% if not request.user.is_superuser %}
+                        <option value="mine" {% if request.GET.assigned == 'mine' %}selected{% endif %}>Assigned to Me</option>
+                    {% endif %}
+                </select>
+                <button type="submit" class="filter-btn">Filter</button>
+            </form>
+
+            <table>
+                <thead>
+                    <tr>
+                        {% if request.user.is_superuser %}
+                            <th>Customer</th>
+                        {% endif %}
+                        <th>Subject</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        <th>SLA Due</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr>
+                        {% if request.user.is_superuser %}
+                            <td>
+                                {{ ticket.customer_name|default:"Unknown" }}
+                                {% if not ticket.created_by %}
+                                    <span class="deleted-user">Deleted User</span>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                        <td>
+                            <a href="{% url 'ticket_detail' ticket.id %}" class="subject-link">
+                                {{ ticket.subject }}
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge {% if ticket.priority == 'High' %}badge-high{% elif ticket.priority == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">
+                                {{ ticket.priority }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if ticket.status == 'Open' %}badge-open{% elif ticket.status == 'In Progress' %}badge-in-progress{% else %}badge-closed{% endif %}">
+                                {{ ticket.status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if ticket.assigned_to %}
+                                <span class="badge badge-assigned">
+                                    {% if request.user.is_superuser %}
+                                        {{ ticket.assigned_to.username }}
+                                    {% else %}
+                                        Assigned to Me
+                                    {% endif %}
+                                </span>
+                            {% else %}
+                                <span class="badge badge-unassigned">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if ticket.due_at %}
+                                {{ ticket.due_at|date:"M d, Y, g:i a" }}
+                                {% if ticket.is_overdue %}
+                                    <span class="badge-overdue">OVERDUE</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-sla-pending">Starts on claim</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ ticket.created_at|date:"M d, Y, g:i a" }}</td>
+                        <td>
+                            <div class="actions">
+                                <a href="{% url 'ticket_detail' ticket.id %}" class="action-btn btn-view">View</a>
+                                {% if request.user.is_superuser or ticket.assigned_to == request.user %}
+                                    <a href="{% url 'edit_ticket' ticket.id %}" class="action-btn btn-edit">Edit</a>
+                                    <a href="{% url 'delete_ticket' ticket.id %}" class="action-btn btn-delete">Delete</a>
+                                {% elif not ticket.assigned_to %}
+                                    <form method="post" action="{% url 'claim_ticket' ticket.id %}" style="margin: 0;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="action-btn btn-claim">Claim</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if request.user.is_superuser %}8{% else %}7{% endif %}" class="empty-row">
+                            No tickets found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

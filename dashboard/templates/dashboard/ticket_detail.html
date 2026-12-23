@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ ticket.subject }} - HelpDesk Pro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 36px 20px;
+            color: #0f172a;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 36px 32px;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #2563eb;
+        }
+        .card.role-staff {
+            border-top-color: #d97706;
+        }
+        .card.role-superuser {
+            border-top-color: #dc2626;
+        }
+        .brand {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .badge-customer { background: #dbeafe; color: #1d4ed8; }
+        .badge-staff { background: #fef3c7; color: #b45309; }
+        .badge-superuser { background: #fee2e2; color: #b91c1c; }
+
+        h1 {
+            color: #0f172a;
+            margin: 0 0 6px;
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+        .meta {
+            color: #64748b;
+            font-size: 13.5px;
+            margin: 0 0 26px;
+        }
+        .deleted-user {
+            color: #b91c1c;
+            font-weight: 600;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            padding: 18px 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+        .label {
+            margin: 0 0 6px;
+            color: #64748b;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .value {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #0f172a;
+            word-break: break-word;
+        }
+        .pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+        .card.role-staff .pill {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .card.role-superuser .pill {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        .pill-overdue {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: #dc2626;
+            color: #ffffff;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .pill-sla-ok {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            background: #dcfce7;
+            color: #15803d;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .pill-sla-pending {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            background: #e2e8f0;
+            color: #475569;
+        }
+        .workflow-box {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            border: 1px solid #e2e8f0;
+            background: #fffbeb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .workflow-box.admin-box {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        .workflow-box.resolve-box {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .workflow-box p {
+            margin: 0;
+            font-size: 14px;
+            color: #334155;
+        }
+        .workflow-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .reassign-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .reassign-form select,
+        .reassign-form input[type="text"] {
+            padding: 9px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        .section {
+            margin-bottom: 28px;
+        }
+        .description {
+            padding: 18px 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14.5px;
+            line-height: 1.65;
+            color: #1e293b;
+            white-space: pre-wrap;
+        }
+        .divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 26px 0;
+        }
+        .comments {
+            margin-top: 8px;
+        }
+        .comment {
+            padding: 16px 18px;
+            margin-top: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #2563eb;
+            border-radius: 10px;
+        }
+        .card.role-staff .comment {
+            border-left-color: #d97706;
+        }
+        .card.role-superuser .comment {
+            border-left-color: #dc2626;
+        }
+        .comment-header {
+            margin: 0 0 6px;
+            color: #475569;
+            font-size: 13px;
+        }
+        .comment-message {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.55;
+            color: #0f172a;
+            white-space: pre-wrap;
+        }
+        .no-comments {
+            color: #64748b;
+            font-size: 14px;
+            margin: 10px 0 0;
+        }
+        .comment-form {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+        .comment-form label {
+            display: block;
+            margin: 12px 0 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .comment-form label:first-of-type {
+            margin-top: 0;
+        }
+        .comment-form input,
+        .comment-form textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #0f172a;
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .comment-form textarea {
+            resize: vertical;
+            min-height: 96px;
+            line-height: 1.5;
+        }
+        .comment-form input:focus,
+        .comment-form textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .card.role-staff .comment-form input:focus,
+        .card.role-staff .comment-form textarea:focus {
+            border-color: #d97706;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
+        }
+        .card.role-superuser .comment-form input:focus,
+        .card.role-superuser .comment-form textarea:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+        }
+        .comment-form button,
+        .btn-submit {
+            margin-top: 14px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+        .btn-submit { margin-top: 0; }
+        .comment-form button:hover,
+        .btn-submit:hover { background: #1d4ed8; }
+        .comment-form button:active,
+        .btn-submit:active { transform: scale(0.99); }
+        .card.role-staff .comment-form button,
+        .card.role-staff .btn-submit { background: #d97706; }
+        .card.role-staff .comment-form button:hover,
+        .card.role-staff .btn-submit:hover { background: #b45309; }
+        .card.role-superuser .comment-form button,
+        .card.role-superuser .btn-submit { background: #dc2626; }
+        .card.role-superuser .comment-form button:hover,
+        .card.role-superuser .btn-submit:hover { background: #b91c1c; }
+
+        .btn-confirm {
+            background: #16a34a;
+            color: #ffffff;
+        }
+        .btn-confirm:hover {
+            background: #15803d;
+        }
+        .btn-reopen {
+            background: #ffffff;
+            color: #b91c1c;
+            border: 1.5px solid #fecaca;
+        }
+        .btn-reopen:hover {
+            background: #fef2f2;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .action-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+        .btn:active { transform: scale(0.99); }
+        .btn-back {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+        }
+        .btn-back:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+        .btn-primary {
+            background: #2563eb;
+            color: #ffffff;
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+        .card.role-staff .btn-primary { background: #d97706; }
+        .card.role-staff .btn-primary:hover { background: #b45309; }
+        .card.role-superuser .btn-primary { background: #dc2626; }
+        .card.role-superuser .btn-primary:hover { background: #b91c1c; }
+        .btn-delete {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1.5px solid #fecaca;
+        }
+        .btn-delete:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 18px 14px; }
+            .card { padding: 24px 20px; }
+            .grid { grid-template-columns: 1fr; }
+            .actions { flex-direction: column; align-items: stretch; }
+            .action-group { width: 100%; }
+            .btn { text-align: center; flex: 1; }
+        }
+    </style>
+</head>
+<body>
+    <main class="card {% if request.user.is_superuser %}role-superuser{% elif request.user.is_staff %}role-staff{% else %}role-customer{% endif %}">
+        <div class="brand">HelpDesk Pro</div>
+
+        {% if request.user.is_superuser %}
+            <span class="role-badge badge-superuser">Admin</span>
+        {% elif request.user.is_staff %}
+            <span class="role-badge badge-staff">Support Staff</span>
+        {% else %}
+            <span class="role-badge badge-customer">Customer</span>
+        {% endif %}
+
+        <h1>{{ ticket.subject }}</h1>
+        <p class="meta">
+            Ticket {{ ticket.ticket_number|default:ticket.id }} &middot; Created {{ ticket.created_at|date:"M d, Y, P" }} &middot;
+            By:
+            {% if ticket.created_by %}
+                {{ ticket.created_by.username }}
+            {% else %}
+                <span class="deleted-user">Deleted User</span>
+            {% endif %}
+        </p>
+
+        <section class="grid">
+            {% if can_view_customer_details %}
+            <div>
+                <p class="label">Customer</p>
+                <p class="value">{{ ticket.customer_name|default:"Deleted User" }}</p>
+            </div>
+            <div>
+                <p class="label">Email</p>
+                <p class="value">{{ ticket.email|default:"-" }}</p>
+            </div>
+            {% endif %}
+            <div>
+                <p class="label">Priority</p>
+                <p class="value"><span class="pill">{{ ticket.priority }}</span></p>
+            </div>
+            <div>
+                <p class="label">Status</p>
+                <p class="value"><span class="pill">{{ ticket.status }}</span></p>
+            </div>
+            <div>
+                <p class="label">Assigned To</p>
+                <p class="value">
+                    {% if ticket.assigned_to %}
+                        {% if request.user.is_superuser %}
+                            <span class="pill">{{ ticket.assigned_to.username }}</span>
+                        {% elif request.user.is_staff %}
+                            <span class="pill">Assigned to Me</span>
+                        {% else %}
+                            <span class="pill">Assigned to Support Team</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="pill">Unassigned</span>
+                    {% endif %}
+                </p>
+            </div>
+            {% if request.user.is_staff %}
+            <div>
+                <p class="label">SLA Due</p>
+                <p class="value">
+                    {% if ticket.due_at %}
+                        {{ ticket.due_at|date:"M d, Y, P" }}
+                        {% if ticket.is_overdue %}
+                            <span class="pill-overdue">OVERDUE</span>
+                        {% elif ticket.status == 'Resolved' or ticket.status == 'Closed' %}
+                            <span class="pill-sla-ok">{{ ticket.status }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="pill-sla-pending">Starts on claim</span>
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+        </section>
+
+        {% if can_claim %}
+        <div class="workflow-box">
+            <p><strong>Unassigned Ticket:</strong> Claim this ticket to lock it to you, move it to <strong>In Progress</strong>, and start the SLA timer.</p>
+            <form method="POST" action="{% url 'claim_ticket' ticket.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-submit">Claim Ticket</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if not request.user.is_staff and ticket.created_by == request.user and ticket.status == 'Resolved' %}
+        <div class="workflow-box resolve-box">
+            <p><strong>Marked as Resolved:</strong> Has your issue been fixed? Confirm to close or reopen if you still need help.</p>
+            <div class="workflow-actions">
+                <form method="POST" action="{% url 'confirm_close_ticket' ticket.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-submit btn-confirm">Confirm &amp; Close</button>
+                </form>
+                <form method="POST" action="{% url 'reopen_ticket' ticket.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-submit btn-reopen">Reopen Ticket</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if can_reassign %}
+        <div class="workflow-box admin-box">
+            <p>
+                <strong>
+                    {% if ticket.assigned_to %}Admin Reassign:{% else %}Admin Assign:{% endif %}
+                </strong>
+            </p>
+            <form class="reassign-form" method="POST" action="{% url 'reassign_ticket' ticket.id %}">
+                {% csrf_token %}
+                <select name="assigned_to" required>
+                    <option value="">-- Select Staff --</option>
+                    {% for staff in staff_members %}
+                        <option value="{{ staff.id }}" {% if ticket.assigned_to_id == staff.id %}selected{% endif %}>
+                            {{ staff.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-submit">
+                    {% if ticket.assigned_to %}Reassign{% else %}Assign{% endif %}
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if request.user.is_superuser and ticket.due_at and ticket.status != 'Resolved' and ticket.status != 'Closed' %}
+        <div class="workflow-box admin-box">
+            <p><strong>Extend SLA Due Time:</strong></p>
+            <form class="reassign-form" method="POST" action="{% url 'extend_due_time' ticket.id %}">
+                {% csrf_token %}
+                <select name="hours" required>
+                    <option value="4">+4 Hours</option>
+                    <option value="8">+8 Hours</option>
+                    <option value="24">+24 Hours</option>
+                </select>
+                <input type="text" name="reason" placeholder="Reason for extension" required>
+                <button type="submit" class="btn-submit">Extend</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <section class="section">
+            <p class="label">Description</p>
+            <div class="description">{{ ticket.description }}</div>
+        </section>
+
+        <div class="divider"></div>
+
+        <section class="comments">
+            <p class="label">Comments</p>
+            {% for comment in comments %}
+            <article class="comment">
+                <p class="comment-header"><strong>{{ comment.author_name }}</strong> &middot; {{ comment.created_at|date:"M d, Y, P" }}</p>
+                <p class="comment-message">{{ comment.message }}</p>
+            </article>
+            {% empty %}
+            <p class="no-comments">No comments yet.</p>
+            {% endfor %}
+
+            {% if can_edit_or_comment %}
+            <form class="comment-form" method="POST" action="{% url 'add_comment' ticket.id %}">
+                {% csrf_token %}
+                <label for="author_name">Your Name</label>
+                <input id="author_name" type="text" name="author_name" value="{{ request.user.username }}" required>
+                <label for="message">Add a Comment</label>
+                <textarea id="message" name="message" rows="4" placeholder="Write your reply..." required></textarea>
+                <button type="submit">Post Comment</button>
+            </form>
+            {% endif %}
+        </section>
+
+        <div class="divider"></div>
+
+        <nav class="actions">
+            {% if request.user.is_staff %}
+                <a class="btn btn-back" href="{% url 'ticket_list' %}">&larr; All Tickets</a>
+            {% else %}
+                <a class="btn btn-back" href="{% url 'customer_tickets' %}">&larr; My Tickets</a>
+            {% endif %}
+
+            {% if request.user.is_staff and can_edit_or_comment %}
+            <div class="action-group">
+                <a class="btn btn-primary" href="{% url 'edit_ticket' ticket.id %}">Edit Ticket</a>
+                <a class="btn btn-delete" href="{% url 'delete_ticket' ticket.id %}">Delete Ticket</a>
+            </div>
+            {% endif %}
+        </nav>
+    </main>
+</body>
+</html>

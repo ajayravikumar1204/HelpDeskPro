@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - HelpDesk Pro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 36px 32px;
+            width: 100%;
+            max-width: 410px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #2563eb;
+        }
+        .card.role-staff {
+            border-top-color: #d97706;
+        }
+        .card.role-superuser {
+            border-top-color: #dc2626;
+        }
+        .brand {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .customer { background: #dbeafe; color: #1d4ed8; }
+        .staff { background: #fef3c7; color: #b45309; }
+        .superuser { background: #fee2e2; color: #b91c1c; }
+        h2 {
+            color: #0f172a;
+            margin: 0 0 6px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0 0 24px;
+        }
+        form p {
+            margin: 0 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+        input[type="text"],
+        input[type="password"],
+        input[type="email"] {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #0f172a;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+        input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .card.role-staff input:focus {
+            border-color: #d97706;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
+        }
+        .card.role-superuser input:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+        }
+        .errorlist {
+            color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            list-style: none;
+            margin: 0 0 16px;
+        }
+        .forgot-link {
+            text-align: right;
+            margin: -6px 0 12px;
+        }
+        .forgot-link a {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2563eb;
+            text-decoration: none;
+        }
+        .card.role-staff .forgot-link a { color: #b45309; }
+        .card.role-superuser .forgot-link a { color: #b91c1c; }
+        .forgot-link a:hover { text-decoration: underline; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+        button:hover { background: #1d4ed8; }
+        button:active { transform: scale(0.99); }
+        .card.role-staff button { background: #d97706; }
+        .card.role-staff button:hover { background: #b45309; }
+        .card.role-superuser button { background: #dc2626; }
+        .card.role-superuser button:hover { background: #b91c1c; }
+        .divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 22px 0 18px;
+        }
+        .footer {
+            text-align: center;
+            font-size: 13.5px;
+            color: #64748b;
+        }
+        .footer a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .card.role-staff .footer a { color: #b45309; }
+        .card.role-superuser .footer a { color: #b91c1c; }
+        .footer a:hover { text-decoration: underline; }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #64748b;
+            text-decoration: none;
+        }
+        .back-link:hover { color: #0f172a; }
+    </style>
+</head>
+<body>
+    <div class="card role-{{ request.GET.role|default:'customer' }}">
+        <div class="brand">HelpDesk Pro</div>
+
+        {% if request.GET.role == 'staff' %}
+            <span class="badge staff">Support Staff</span>
+            <h2>Staff Login</h2>
+            <p class="subtitle">Manage and resolve customer support tickets.</p>
+        {% elif request.GET.role == 'superuser' %}
+            <span class="badge superuser">Admin</span>
+            <h2>Superuser Login</h2>
+            <p class="subtitle">Full access to tickets, users, and system settings.</p>
+        {% else %}
+            <span class="badge customer">Customer</span>
+            <h2>Customer Login</h2>
+            <p class="subtitle">Submit tickets and track your support requests.</p>
+        {% endif %}
+
+        <form method="post" autocomplete="off">
+            {% csrf_token %}
+            <input type="hidden" name="role" value="{{ request.GET.role|default:'customer' }}">
+            {{ form.as_p }}
+            <div class="forgot-link">
+                <a href="{% url 'password_reset' %}">Forgot Password?</a>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="divider"></div>
+
+        {% if request.GET.role != 'staff' and request.GET.role != 'superuser' %}
+            <div class="footer">
+                New customer?
+                <a href="{% url 'register' %}">Create an account</a>
+            </div>
+        {% endif %}
+
+        <a href="{% url 'role_select' %}" class="back-link">&larr; Back to role selection</a>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                document.querySelectorAll('form input').forEach(function (el) {
+                    if (el.type === 'text' || el.type === 'password' || el.type === 'email') {
+                        el.value = '';
+                    }
+                });
+            }, 50);
+        });
+    </script>
+</body>
+</html>
