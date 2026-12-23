@@ -26,12 +26,18 @@
             padding: 28px 20px;
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
         }
         .sidebar h2 {
             font-size: 20px;
             font-weight: 700;
             margin-bottom: 36px;
             padding-left: 10px;
+        }
+        .sidebar-links {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
         .sidebar a,
         .logout-btn {
@@ -42,7 +48,6 @@
             font-weight: 500;
             padding: 12px 10px;
             border-radius: 8px;
-            margin-bottom: 6px;
             transition: background 0.2s;
             background: none;
             border: none;
@@ -65,6 +70,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
             margin-bottom: 28px;
         }
         .header h1 {
@@ -86,6 +93,7 @@
             padding: 10px 18px;
             border-radius: 8px;
             transition: background 0.2s;
+            white-space: nowrap;
         }
         .create-btn:hover {
             background: #1d4ed8;
@@ -137,12 +145,19 @@
             font-weight: 600;
             cursor: pointer;
             transition: background 0.2s;
+            white-space: nowrap;
         }
         .filter-btn:hover {
             background: #1e3a8a;
         }
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
         table {
             width: 100%;
+            min-width: 780px;
             border-collapse: collapse;
         }
         th {
@@ -152,6 +167,7 @@
             color: #64748b;
             padding: 12px 10px;
             border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
         }
         td {
             font-size: 14px;
@@ -186,6 +202,7 @@
             border-radius: 999px;
             font-size: 12px;
             font-weight: 600;
+            white-space: nowrap;
         }
         .badge-low { background: #dcfce7; color: #15803d; }
         .badge-medium { background: #fef3c7; color: #b45309; }
@@ -204,6 +221,7 @@
             font-weight: 700;
             background: #dc2626;
             color: #ffffff;
+            white-space: nowrap;
         }
         .badge-sla-pending {
             background: #e2e8f0;
@@ -213,6 +231,7 @@
             display: flex;
             gap: 8px;
             align-items: center;
+            flex-wrap: nowrap;
         }
         .action-btn {
             padding: 6px 12px;
@@ -224,6 +243,7 @@
             border: none;
             cursor: pointer;
             font-family: inherit;
+            white-space: nowrap;
         }
         .action-btn:hover {
             opacity: 0.85;
@@ -237,28 +257,78 @@
             color: #64748b;
             padding: 24px;
         }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                overflow-y: visible;
+                padding: 16px;
+            }
+            .sidebar h2 {
+                font-size: 18px;
+                margin-bottom: 12px;
+                padding-left: 0;
+            }
+            .sidebar-links {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .sidebar a,
+            .logout-btn {
+                width: auto;
+                padding: 8px 12px;
+                font-size: 13px;
+                background: rgba(255, 255, 255, 0.08);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px 16px;
+            }
+            .header h1 {
+                font-size: 22px;
+            }
+            .create-btn {
+                width: 100%;
+                text-align: center;
+            }
+            .table-card {
+                padding: 16px;
+            }
+            .filter-bar input[type="text"],
+            .filter-bar select,
+            .filter-btn {
+                width: 100%;
+                min-width: 0;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="sidebar">
         <h2>HelpDeskPro</h2>
+        <div class="sidebar-links">
+            <a href="{% url 'home' %}">
+                {% if request.user.is_superuser %}Admin Dashboard{% else %}Staff Dashboard{% endif %}
+            </a>
+            <a href="{% url 'ticket_list' %}">All Tickets</a>
+            {% if not request.user.is_staff and not request.user.is_superuser %}
+                <a href="{% url 'create_ticket' %}">Create Ticket</a>
+            {% endif %}
 
-        <a href="{% url 'home' %}">
-            {% if request.user.is_superuser %}Admin Dashboard{% else %}Staff Dashboard{% endif %}
-        </a>
-        <a href="{% url 'ticket_list' %}">All Tickets</a>
-        {% if not request.user.is_staff and not request.user.is_superuser %}
-            <a href="{% url 'create_ticket' %}">Create Ticket</a>
-        {% endif %}
+            {% if request.user.is_superuser %}
+                <a href="/admin/">Admin Panel</a>
+            {% endif %}
 
-        {% if request.user.is_superuser %}
-            <a href="/admin/">Admin Panel</a>
-        {% endif %}
-
-        <form method="post" action="{% url 'logout' %}" style="margin: 0;">
-            {% csrf_token %}
-            <button type="submit" class="logout-btn">Sign Out</button>
-        </form>
+            <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Sign Out</button>
+            </form>
+        </div>
     </div>
 
     <div class="main-content">
@@ -297,95 +367,97 @@
                 <button type="submit" class="filter-btn">Filter</button>
             </form>
 
-            <table>
-                <thead>
-                    <tr>
-                        {% if request.user.is_superuser %}
-                            <th>Customer</th>
-                        {% endif %}
-                        <th>Subject</th>
-                        <th>Priority</th>
-                        <th>Status</th>
-                        <th>Assigned To</th>
-                        <th>SLA Due</th>
-                        <th>Created</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for ticket in tickets %}
-                    <tr>
-                        {% if request.user.is_superuser %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            {% if request.user.is_superuser %}
+                                <th>Customer</th>
+                            {% endif %}
+                            <th>Subject</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Assigned To</th>
+                            <th>SLA Due</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in tickets %}
+                        <tr>
+                            {% if request.user.is_superuser %}
+                                <td>
+                                    {{ ticket.customer_name|default:"Unknown" }}
+                                    {% if not ticket.created_by %}
+                                        <span class="deleted-user">Deleted User</span>
+                                    {% endif %}
+                                </td>
+                            {% endif %}
                             <td>
-                                {{ ticket.customer_name|default:"Unknown" }}
-                                {% if not ticket.created_by %}
-                                    <span class="deleted-user">Deleted User</span>
+                                <a href="{% url 'ticket_detail' ticket.id %}" class="subject-link">
+                                    {{ ticket.subject }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge {% if ticket.priority == 'High' %}badge-high{% elif ticket.priority == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">
+                                    {{ ticket.priority }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge {% if ticket.status == 'Open' %}badge-open{% elif ticket.status == 'In Progress' %}badge-in-progress{% else %}badge-closed{% endif %}">
+                                    {{ ticket.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if ticket.assigned_to %}
+                                    <span class="badge badge-assigned">
+                                        {% if request.user.is_superuser %}
+                                            {{ ticket.assigned_to.username }}
+                                        {% else %}
+                                            Assigned to Me
+                                        {% endif %}
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-unassigned">Unassigned</span>
                                 {% endif %}
                             </td>
-                        {% endif %}
-                        <td>
-                            <a href="{% url 'ticket_detail' ticket.id %}" class="subject-link">
-                                {{ ticket.subject }}
-                            </a>
-                        </td>
-                        <td>
-                            <span class="badge {% if ticket.priority == 'High' %}badge-high{% elif ticket.priority == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">
-                                {{ ticket.priority }}
-                            </span>
-                        </td>
-                        <td>
-                            <span class="badge {% if ticket.status == 'Open' %}badge-open{% elif ticket.status == 'In Progress' %}badge-in-progress{% else %}badge-closed{% endif %}">
-                                {{ ticket.status }}
-                            </span>
-                        </td>
-                        <td>
-                            {% if ticket.assigned_to %}
-                                <span class="badge badge-assigned">
-                                    {% if request.user.is_superuser %}
-                                        {{ ticket.assigned_to.username }}
-                                    {% else %}
-                                        Assigned to Me
+                            <td>
+                                {% if ticket.due_at %}
+                                    {{ ticket.due_at|date:"M d, Y, g:i a" }}
+                                    {% if ticket.is_overdue %}
+                                        <span class="badge-overdue">OVERDUE</span>
                                     {% endif %}
-                                </span>
-                            {% else %}
-                                <span class="badge badge-unassigned">Unassigned</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if ticket.due_at %}
-                                {{ ticket.due_at|date:"M d, Y, g:i a" }}
-                                {% if ticket.is_overdue %}
-                                    <span class="badge-overdue">OVERDUE</span>
+                                {% else %}
+                                    <span class="badge badge-sla-pending">Starts on claim</span>
                                 {% endif %}
-                            {% else %}
-                                <span class="badge badge-sla-pending">Starts on claim</span>
-                            {% endif %}
-                        </td>
-                        <td>{{ ticket.created_at|date:"M d, Y, g:i a" }}</td>
-                        <td>
-                            <div class="actions">
-                                <a href="{% url 'ticket_detail' ticket.id %}" class="action-btn btn-view">View</a>
-                                {% if request.user.is_superuser or ticket.assigned_to == request.user %}
-                                    <a href="{% url 'edit_ticket' ticket.id %}" class="action-btn btn-edit">Edit</a>
-                                    <a href="{% url 'delete_ticket' ticket.id %}" class="action-btn btn-delete">Delete</a>
-                                {% elif not ticket.assigned_to %}
-                                    <form method="post" action="{% url 'claim_ticket' ticket.id %}" style="margin: 0;">
-                                        {% csrf_token %}
-                                        <button type="submit" class="action-btn btn-claim">Claim</button>
-                                    </form>
-                                {% endif %}
-                            </div>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="{% if request.user.is_superuser %}8{% else %}7{% endif %}" class="empty-row">
-                            No tickets found.
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                            </td>
+                            <td>{{ ticket.created_at|date:"M d, Y, g:i a" }}</td>
+                            <td>
+                                <div class="actions">
+                                    <a href="{% url 'ticket_detail' ticket.id %}" class="action-btn btn-view">View</a>
+                                    {% if request.user.is_superuser or ticket.assigned_to == request.user %}
+                                        <a href="{% url 'edit_ticket' ticket.id %}" class="action-btn btn-edit">Edit</a>
+                                        <a href="{% url 'delete_ticket' ticket.id %}" class="action-btn btn-delete">Delete</a>
+                                    {% elif not ticket.assigned_to %}
+                                        <form method="post" action="{% url 'claim_ticket' ticket.id %}" style="margin: 0;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="action-btn btn-claim">Claim</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{% if request.user.is_superuser %}8{% else %}7{% endif %}" class="empty-row">
+                                No tickets found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </body>
