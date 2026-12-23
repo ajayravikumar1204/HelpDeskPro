@@ -173,7 +173,7 @@ STORAGES = {
 }
 
 LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'home'
+LOGIN_REDIRECT_URL = 'role_select'
 
 
 # Email (Gmail SMTP)
